@@ -16,7 +16,7 @@
   <div class="top"><a class="mark" href="index.html"><img src="assets/logo-legal-autopilot.png" alt="Legal Autopilot" width="240" height="37"></a><a class="mail" href="index.html">Terug naar de pagina</a></div>
   <div class="legal">
     <h1>Verwerkersovereenkomst</h1>
-    <p class="note">Versie 1. Laatst gewijzigd: 2 december 2026.</p>
+    <p class="note">Versie 2. Laatst gewijzigd: 2 december 2026.</p>
 
     <p>Deze overeenkomst volgt uit artikel 28 van de Algemene verordening gegevensbescherming (AVG). Partijen zijn het advocatenkantoor, hierna "verwerkingsverantwoordelijke", en STRYXX FZCO, handelend onder de naam Legal Autopilot, hierna "verwerker".</p>
 
@@ -41,7 +41,7 @@
     <ul class="plain">
       <li>Toegang via de beheerder van de verwerkingsverantwoordelijke, met zo beperkt mogelijke rechten en zonder het wachtwoord van een medewerker.</li>
       <li>Versleutelde verbindingen.</li>
-      <li>Opslag en verwerking van de gegevens op servers binnen de Europese Unie, zoals in bijlage 1 beschreven.</li>
+      <li>De gegevens van het kantoor blijven in de eigen omgeving van het kantoor, bijvoorbeeld de eigen Google Workspace. De verwerker slaat geen inhoud van mail, agenda of dossiers op buiten die omgeving. Voor onderdelen die dat wel nodig hebben, geldt bijlage 1 en een schriftelijke melding vooraf.</li>
       <li>Een logboek van wat de dienst doet, met tijd en uitkomst.</li>
       <li>Een mogelijkheid om gegevens te exporteren en te verwijderen.</li>
     </ul>
@@ -50,7 +50,7 @@
     <p>De verwerkingsverantwoordelijke geeft algemene toestemming voor de subverwerkers in bijlage 1. De verwerker meldt een nieuwe of vervangende subverwerker minstens 30 dagen vooraf. De verwerkingsverantwoordelijke kan binnen die termijn bezwaar maken. De verwerker legt aan elke subverwerker dezelfde verplichtingen op als in deze overeenkomst. De verwerker blijft verantwoordelijk voor zijn subverwerkers.</p>
 
     <h2>7. Doorgifte buiten de Europese Unie</h2>
-    <p>De verwerker geeft gegevens alleen door naar een land buiten de Europese Unie met passende waarborgen, zoals de standaardcontractbepalingen van de Europese Commissie. De verwerker werkt vanuit Dubai. Toegang tot gegevens van daaruit is zo'n doorgifte en valt onder deze waarborgen. De verwerker toont de gekozen waarborgen op verzoek.</p>
+    <p>De verwerker geeft gegevens alleen door naar een land buiten de Europese Unie met passende waarborgen, zoals de standaardcontractbepalingen van de Europese Commissie. De verwerker werkt vanuit Dubai. Toegang tot gegevens van daaruit is zo'n doorgifte en valt onder deze waarborgen. De verwerker toont de gekozen waarborgen op verzoek. Het AI-model uit bijlage 1 kan gegevens buiten de Europese Unie verwerken. Dat gebeurt alleen onder de waarborgen die de leverancier daarvoor in zijn voorwaarden biedt.</p>
 
     <h2>8. Hulp bij rechten van betrokkenen</h2>
     <p>De verwerker helpt de verwerkingsverantwoordelijke binnen redelijke termijn om verzoeken van betrokkenen te beantwoorden. Ontvangt de verwerker zelf een verzoek, dan geeft hij dat zonder uitstel door.</p>
@@ -70,9 +70,9 @@
     <h2>Bijlage 1: subverwerkers</h2>
     <p>Per dienst die gegevens van de verwerkingsverantwoordelijke verwerkt:</p>
     <ul class="plain">
-      <li>Hosting en opslag: Hetzner Online GmbH, datacenter in Duitsland.</li>
-      <li>AI-model: Anthropic, aangeroepen via Amazon Web Services (Bedrock) in een regio binnen de Europese Unie. De gegevens worden niet gebruikt om modellen te trainen.</li>
-      <li>Automatisering: draait op onze eigen server bij Hetzner. Hiervoor wordt geen aparte partij ingeschakeld.</li>
+      <li>Automatisering: draait als script (Google Apps Script) in de eigen Google-omgeving van het kantoor, onder een account dat de beheerder van het kantoor beschikbaar stelt. Google is hierbij een leverancier van het kantoor zelf en geen subverwerker van de verwerker. Werkt het kantoor met Microsoft 365, dan leggen partijen de opzet voor de start schriftelijk vast in deze bijlage.</li>
+      <li>AI-model: Anthropic, via de API van Anthropic. Alleen de tekst van een aanvraag wordt daarvoor verstuurd. Volgens de zakelijke voorwaarden van Anthropic worden gegevens uit de API niet gebruikt om modellen te trainen. Anthropic kan deze gegevens buiten de Europese Unie verwerken, zie artikel 7.</li>
+      <li>Hosting en opslag: de verwerker gebruikt voor deze dienst geen eigen servers waarop gegevens van het kantoor staan.</li>
     </ul>
     <p>De agenda en de mail van het kantoor blijven bij de eigen aanbieder van het kantoor, bijvoorbeeld Google Workspace of Microsoft 365. Die aanbieders zijn geen subverwerker van de verwerker. De verwerker krijgt namens het kantoor toegang via de beheerder.</p>
     <p>Wijzigingen in deze lijst meldt de verwerker minstens 30 dagen vooraf schriftelijk. De verwerkingsverantwoordelijke kan binnen die termijn bezwaar maken.</p>
