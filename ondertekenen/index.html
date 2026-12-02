@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ondertekenen | Legal Autopilot</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#FAF4ED">
+<style>
+  .sg{max-width:42rem;padding:8px 0 72px}
+  .sg h1{font-size:clamp(1.7rem,4.5vw,2.4rem);margin:0 0 .3em}
+  .sg label{display:block;font-weight:600;margin:16px 0 6px}
+  .sg input[type=text],.sg input[type=password]{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--rule,#ccc);border-radius:10px;background:#fff}
+  .sg .btn{display:inline-block;margin-top:18px;background:var(--accent,#a34227);color:#fff;font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 26px;cursor:pointer}
+  .sg .btn.licht{background:transparent;color:inherit;border:1px solid currentColor}
+  .sg .btn[disabled]{opacity:.5;cursor:default}
+  .sg .fout{color:#a34227;margin-top:12px;font-weight:600}
+  .sg .ok{margin-top:12px;font-weight:600}
+  .doc{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--rule,#ddd);border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff;flex-wrap:wrap}
+  .doc small{display:block;color:#7a7468}
+  .lees{max-height:340px;overflow:auto;border:1px solid var(--rule,#ddd);border-radius:12px;padding:6px 18px;background:#fff;margin:14px 0;font-size:.95rem}
+  .lees h1{font-size:1.3rem}.lees h2{font-size:1.05rem}
+  #tv{display:block;width:100%;height:170px;border:1px dashed #888;border-radius:12px;background:#fff;touch-action:none}
+  .chk{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:400}
+  .chk input{margin-top:5px}
+  .klein{color:#7a7468;font-size:.88rem;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><a class="mark" href="/"><img src="/assets/logo-legal-autopilot.png" alt="Legal Autopilot" width="240" height="37"></a></div>
+  <div class="sg" id="app">
+
+    <section id="poort" hidden>
+      <h1>Documenten van uw kantoor</h1>
+      <p>Vul het wachtwoord in dat u van ons hebt gekregen.</p>
+      <label for="ww">Wachtwoord</label>
+      <input id="ww" type="password" autocomplete="off" autofocus>
+      <button class="btn" id="open">Openen</button>
+      <div class="fout" id="poortfout"></div>
+    </section>
+
+    <section id="geenlink" hidden>
+      <h1>Ondertekenen</h1>
+      <p>Open de link die u van ons per mail hebt gekregen. Ontbreekt die, mail dan naar <a href="mailto:leroy@legalautopilot.nl">leroy@legalautopilot.nl</a>.</p>
+    </section>
+
+    <section id="lijst" hidden>
+      <h1 id="kantoornaam"></h1>
+      <p>Hieronder staan uw documenten.</p>
+      <div id="docs"></div>
+      <div class="ok" id="lijstmelding"></div>
+    </section>
+
+    <section id="teken" hidden>
+      <h1 id="docnaam"></h1>
+      <p>Lees de overeenkomst en onderteken onderaan.</p>
+      <div class="lees" id="doctekst">Laden...</div>
+      <label for="naam">Uw naam</label>
+      <input id="naam" type="text" autocomplete="name">
+      <label for="functie">Uw functie</label>
+      <input id="functie" type="text" autocomplete="organization-title">
+      <label>Uw handtekening</label>
+      <canvas id="tv"></canvas>
+      <button class="btn licht" id="wis" type="button">Opnieuw tekenen</button>
+      <label class="chk"><input id="akkoord" type="checkbox"> <span>Ik heb de overeenkomst gelezen en ben bevoegd om namens het kantoor te tekenen.</span></label>
+      <button class="btn" id="verstuur">Onderteken</button>
+      <button class="btn licht" id="terug" type="button">Terug</button>
+      <div class="fout" id="tekenfout"></div>
+    </section>
+
+    <p class="klein">Beveiligde pagina. Uw gegevens worden alleen gebruikt om het document te ondertekenen en te bewaren. Zie de <a href="/privacy.html">privacyverklaring</a>.</p>
+  </div>
+</div>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbwDwXOFAqOOHGNLcF9mKYPjovSK3HtOX_H2dxz3u0Slo__9QDAOEUzCjAGUr1l_Ec1rYQ/exec';
+  var DPA_URL = '/verwerkersovereenkomst.html';
+  var k = new URLSearchParams(location.search).get('k') || '';
+  var ww = '', kantoor = '', huidig = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function toon(id) { ['poort', 'geenlink', 'lijst', 'teken'].forEach(function (s) { $(s).hidden = s !== id; }); }
+
+  function api(data) {
+    data.k = k; data.wachtwoord = ww;
+    return fetch(API, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); });
+  }
+
+  if (!k) { toon('geenlink'); } else { toon('poort'); }
+
+  function openen() {
+    ww = $('ww').value;
+    $('poortfout').textContent = '';
+    $('open').disabled = true;
+    api({ actie: 'open' }).then(function (r) {
+      $('open').disabled = false;
+      if (!r.ok) { $('poortfout').textContent = r.fout; return; }
+      kantoor = r.kantoor; $('kantoornaam').textContent = r.kantoor; lijst(r.documenten); toon('lijst');
+    }).catch(function () { $('open').disabled = false; $('poortfout').textContent = 'Geen verbinding. Probeer het opnieuw.'; });
+  }
+  $('open').onclick = openen;
+  $('ww').addEventListener('keydown', function (e) { if (e.key === 'Enter') { openen(); } });
+
+  function lijst(docs) {
+    var box = $('docs'); box.innerHTML = '';
+    docs.forEach(function (d) {
+      var rij = document.createElement('div'); rij.className = 'doc';
+      var t = document.createElement('div');
+      var st = d.type === 'dpa' ? (d.status === 'getekend' ? 'Getekend op ' + d.getekendOp + (d.ondertekenaar ? ' door ' + d.ondertekenaar : '') : 'Wacht op uw handtekening') : 'Om te downloaden';
+      t.innerHTML = '<b></b><small></small>'; t.firstChild.textContent = d.naam; t.lastChild.textContent = st;
+      rij.appendChild(t);
+      var kn = document.createElement('div');
+      if (d.type === 'dpa' && d.status !== 'getekend') {
+        var b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '0'; b.textContent = 'Lezen en ondertekenen';
+        b.onclick = function () { start(d); }; kn.appendChild(b);
+      } else {
+        var b2 = document.createElement('button'); b2.className = 'btn licht'; b2.style.marginTop = '0'; b2.textContent = 'Downloaden';
+        b2.onclick = function () { download(d, b2); }; kn.appendChild(b2);
+      }
+      rij.appendChild(kn); box.appendChild(rij);
+    });
+  }
+
+  function download(d, knop) {
+    knop.disabled = true;
+    api({ actie: 'download', docId: d.id }).then(function (r) {
+      knop.disabled = false;
+      if (!r.ok) { $('lijstmelding').textContent = r.fout; return; }
+      var bin = atob(r.base64), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: r.mime })); a.download = r.naam;
+      document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function () { knop.disabled = false; $('lijstmelding').textContent = 'Downloaden mislukt. Probeer het opnieuw.'; });
+  }
+
+  /* Tekenvak */
+  var cv = $('tv'), cx = cv.getContext('2d'), tekent = false, getekend = false;
+  function maat() {
+    var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    cx.setTransform(d, 0, 0, d, 0, 0); cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#251c14';
+    getekend = false;
+  }
+  function pt(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  cv.addEventListener('pointerdown', function (e) { tekent = true; cv.setPointerCapture(e.pointerId); var p = pt(e); cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x + .1, p.y + .1); cx.stroke(); getekend = true; e.preventDefault(); });
+  cv.addEventListener('pointermove', function (e) { if (!tekent) { return; } var p = pt(e); cx.lineTo(p.x, p.y); cx.stroke(); e.preventDefault(); });
+  ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { tekent = false; }); });
+  $('wis').onclick = maat;
+
+  function start(d) {
+    huidig = d; $('docnaam').textContent = d.naam; $('tekenfout').textContent = '';
+    $('naam').value = ''; $('functie').value = ''; $('akkoord').checked = false; $('verstuur').disabled = false;
+    toon('teken'); maat();
+    fetch(DPA_URL).then(function (r) { return r.text(); }).then(function (h) {
+      var doc = new DOMParser().parseFromString(h, 'text/html'), l = doc.querySelector('.legal');
+      $('doctekst').innerHTML = l ? l.innerHTML : 'De overeenkomst kon niet worden geladen. Probeer het opnieuw.';
+    }).catch(function () { $('doctekst').textContent = 'De overeenkomst kon niet worden geladen. Probeer het opnieuw.'; });
+  }
+  $('terug').onclick = function () { toon('lijst'); };
+
+  $('verstuur').onclick = function () {
+    var fout = $('tekenfout'); fout.textContent = '';
+    if ($('naam').value.trim().length < 2 || $('functie').value.trim().length < 2) { fout.textContent = 'Vul uw naam en functie in.'; return; }
+    if (!getekend) { fout.textContent = 'Zet uw handtekening in het tekenvak.'; return; }
+    if (!$('akkoord').checked) { fout.textContent = 'Bevestig dat u de overeenkomst hebt gelezen en bevoegd bent.'; return; }
+    $('verstuur').disabled = true; fout.textContent = 'Bezig met ondertekenen...';
+    api({ actie: 'teken', docId: huidig.id, naam: $('naam').value, functie: $('functie').value, akkoord: true, handtekening: cv.toDataURL('image/png'), ua: navigator.userAgent, tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || '') })
+      .then(function (r) {
+        if (!r.ok) { fout.textContent = r.fout; $('verstuur').disabled = false; return; }
+        return api({ actie: 'open' }).then(function (o) { lijst(o.documenten); $('lijstmelding').textContent = r.melding; toon('lijst'); });
+      }).catch(function () { fout.textContent = 'Geen verbinding. Probeer het opnieuw.'; $('verstuur').disabled = false; });
+  };
+})();
+</script>
+</body>
+</html>
